@@ -10,6 +10,8 @@ export interface Task {
   name: string;
   duration: number;
   projectId: number;
+  status?: string;
+  progress?: number;
   // Champs calculés par l'algorithme (peuvent être nuls si l'analyse n'a pas été lancée)
   level: number | null;
   earliestStart: number | null;
@@ -31,14 +33,18 @@ export interface Dependency {
 interface ProjectState {
   tasks: Task[];
   dependencies: Dependency[];
+  projectStartDate: Date | null;
   setTasks: (tasks: Task[]) => void;
   setDependencies: (deps: Dependency[]) => void;
+  setProjectStartDate: (date: Date | null) => void;
 }
 
 // Création du store Zustand
 export const useProjectStore = create<ProjectState>((set) => ({
   tasks: [],
   dependencies: [],
+  projectStartDate: null,
   setTasks: (tasks) => set({ tasks }),
   setDependencies: (dependencies) => set({ dependencies }),
+  setProjectStartDate: (projectStartDate) => set({ projectStartDate }),
 }));

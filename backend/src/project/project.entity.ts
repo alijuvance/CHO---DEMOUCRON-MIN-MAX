@@ -13,6 +13,9 @@ export class Project {
   @Column({ type: 'text', nullable: true })
   description: string;
 
+  @Column({ type: 'date', name: 'start_date', nullable: true })
+  startDate: Date;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

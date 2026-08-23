@@ -21,7 +21,7 @@ export const fetchProjectDetails = async (id: number) => {
 };
 
 // Crée un nouveau projet
-export const createProject = async (data: { name: string; description?: string }) => {
+export const createProject = async (data: { name: string; description?: string; startDate?: Date }) => {
   const res = await fetch(`${API_URL}/projects`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -48,6 +48,17 @@ export const createTask = async (data: { name: string; duration: number; project
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error('Erreur lors de la création de la tâche');
+  return res.json();
+};
+
+// Met à jour une tâche
+export const updateTask = async (id: number, data: { status?: string; progress?: number }) => {
+  const res = await fetch(`${API_URL}/tasks/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la mise à jour de la tâche');
   return res.json();
 };
 

@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchProjects, createProject, deleteProject } from '@/services/api';
 import Link from 'next/link';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Projects() {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [startDate, setStartDate] = useState('');
   
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects'], queryFn: fetchProjects });
 
@@ -16,6 +18,7 @@ export default function Projects() {
     onSuccess: () => {
       setName('');
       setDescription('');
+      setStartDate('');
       queryClient.invalidateQueries({ queryKey: ['projects'] });
     },
   });
@@ -30,36 +33,36 @@ export default function Projects() {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    createMutation.mutate({ name, description });
+    createMutation.mutate({ name, description, startDate: startDate ? new Date(startDate) : undefined });
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-gray-900 font-sans selection:bg-indigo-100 selection:text-indigo-900 pb-20">
-      
+    <div className="min-h-screen bg-[#fafafa] dark:bg-slate-900 font-sans pb-12 transition-colors">
       {/* Navbar Premium */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+      <nav className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center shadow-sm shadow-indigo-200">
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25a2.25 2.25 0 0 1-2.25-2.25v-2.25Z" />
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
             </div>
-            <span className="font-semibold text-gray-900 tracking-tight">Demoucron <span className="text-gray-400 font-normal">Min-Max</span></span>
+            <span className="font-semibold text-gray-900 dark:text-white tracking-tight">Demoucron <span className="text-gray-400 dark:text-gray-500 font-normal">Min-Max</span></span>
           </div>
-          <Link href="/" className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
-            Déconnexion
-          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <Link href="/" className="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+              Déconnexion
+            </Link>
+          </div>
         </div>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-6 mt-12 animate-fade-in-up">
-        <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Vos Projets</h1>
-            <p className="text-gray-500 mt-1 text-sm">Gérez et planifiez vos ordonnancements.</p>
-          </div>
-        </header>
+      <main className="max-w-6xl mx-auto px-6 pt-10">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-2">Mes Projets</h1>
+          <p className="text-gray-500 dark:text-gray-400">Gérez et analysez vos projets avec l'algorithme de Demoucron et l'analyse Min-Max.</p>
+        </div>
 
         {/* Formulaire Minimaliste */}
         <div className="bg-white rounded-2xl p-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] border border-gray-100 mb-10">
@@ -73,6 +76,15 @@ export default function Projects() {
                 className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all placeholder:text-gray-400"
                 placeholder="Ex: Refonte Infrastructure" 
                 required 
+              />
+            </div>
+            <div className="flex-1 w-full">
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Date de début</label>
+              <input 
+                type="date" 
+                value={startDate} 
+                onChange={(e) => setStartDate(e.target.value)} 
+                className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
               />
             </div>
             <div className="flex-1 w-full">

@@ -17,4 +17,11 @@ export class CreateProjectDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @ApiPropertyOptional({
+    description: 'Date de début du projet',
+    example: '2026-08-23',
+  })
+  @IsOptional()
+  startDate?: Date;
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Patch } from '@nestjs/common';
 import { ProjectService } from './project.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
@@ -39,5 +39,12 @@ export class ProjectController {
   @ApiResponse({ status: 404, description: 'Aucun projet trouvé avec cet identifiant.' })
   remove(@Param('id') id: string) {
     return this.projectService.remove(+id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Mettre à jour un projet' })
+  @ApiParam({ name: 'id', type: Number })
+  update(@Param('id') id: string, @Body() dto: Partial<CreateProjectDto>) {
+    return this.projectService.update(+id, dto);
   }
 }

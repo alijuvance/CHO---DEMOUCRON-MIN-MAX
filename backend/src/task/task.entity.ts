@@ -39,6 +39,12 @@ export class Task {
   @Column({ type: 'boolean', name: 'is_critical', default: false })
   isCritical: boolean;
 
+  @Column({ type: 'varchar', length: 20, default: 'TODO' })
+  status: string;
+
+  @Column({ type: 'int', default: 0 })
+  progress: number;
+
   @Column({ name: 'project_id' })
   projectId: number;
 

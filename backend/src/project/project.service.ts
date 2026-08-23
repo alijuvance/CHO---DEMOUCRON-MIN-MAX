@@ -27,4 +27,11 @@ export class ProjectService {
     await this.findOne(id);
     return this.repo.delete(id);
   }
+
+  async update(id: number, attrs: Partial<Project>) {
+    const project = await this.repo.findOne({ where: { id } });
+    if (!project) throw new NotFoundException('Projet introuvable');
+    Object.assign(project, attrs);
+    return this.repo.save(project);
+  }
 }

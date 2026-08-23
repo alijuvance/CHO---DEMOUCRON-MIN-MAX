@@ -27,4 +27,11 @@ export class TaskService {
   async remove(id: number) {
     return this.repo.delete(id);
   }
+
+  async update(id: number, attrs: Partial<Task>) {
+    const task = await this.repo.findOne({ where: { id } });
+    if (!task) throw new NotFoundException('Tâche introuvable');
+    Object.assign(task, attrs);
+    return this.repo.save(task);
+  }
 }

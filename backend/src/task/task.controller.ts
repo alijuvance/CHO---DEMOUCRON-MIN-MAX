@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Patch } from '@nestjs/common';
 import { TaskService } from './task.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
@@ -32,5 +32,12 @@ export class TaskController {
   @ApiResponse({ status: 404, description: 'Aucune tâche trouvée avec cet identifiant.' })
   remove(@Param('id') id: string) {
     return this.taskService.remove(+id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Mettre à jour une tâche' })
+  @ApiParam({ name: 'id', type: Number })
+  update(@Param('id') id: string, @Body() dto: Partial<CreateTaskDto> & { status?: string, progress?: number }) {
+    return this.taskService.update(+id, dto);
   }
 }

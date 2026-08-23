@@ -21,7 +21,9 @@ import { Dependency } from './dependency/dependency.entity';
       password: process.env.DATABASE_PASSWORD || 'password',
       database: process.env.DATABASE_TYPE === 'postgres' ? (process.env.DATABASE_NAME || 'demoucron_db') : 'database.sqlite',
       entities: [Project, Task, Dependency],
-      synchronize: true, // Use migrations in real prod, true is OK here for auto-schema
+      synchronize: false,
+      migrations: [__dirname + '/migrations/*.{ts,js}'],
+      migrationsRun: true,
     }),
     ProjectModule,
     TaskModule,

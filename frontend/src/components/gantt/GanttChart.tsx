@@ -3,7 +3,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { useMemo } from 'react';
 
 export default function GanttChart() {
-  const { tasks, dependencies } = useProjectStore();
+  const { tasks, dependencies, projectStartDate } = useProjectStore();
 
   const chartData = useMemo(() => {
     if (!tasks || tasks.length === 0) return null;
@@ -40,15 +40,28 @@ export default function GanttChart() {
         
         {/* Lignes du Tableau */}
         <div className="flex-1 overflow-hidden bg-white">
-          {sortedTasks.map((task, index) => (
+          {sortedTasks.map((task, index) => {
+            let startLabel = `J${task.earliestStart}`;
+            let endLabel = `J${task.earliestFinish}`;
+            if (projectStartDate) {
+              const sDate = new Date(projectStartDate);
+              sDate.setDate(sDate.getDate() + (task.earliestStart || 0));
+              startLabel = sDate.toLocaleDateString();
+              
+              const eDate = new Date(projectStartDate);
+              eDate.setDate(eDate.getDate() + (task.earliestFinish || 0));
+              endLabel = eDate.toLocaleDateString();
+            }
+
+            return (
             <div key={`row-${task.id}`} className="flex items-center px-4 border-b border-gray-50 hover:bg-gray-50/50 transition-colors" style={{ height: `${rowHeight}px` }}>
               <div className="w-10 font-mono text-gray-400 text-xs">{index + 1}</div>
               <div className="flex-1 font-medium text-gray-800 truncate pr-2" title={task.name}>{task.name}</div>
               <div className="w-14 text-center text-gray-600 font-medium">{task.duration}j</div>
-              <div className="w-16 text-center text-gray-500">J{task.earliestStart}</div>
-              <div className="w-16 text-center text-gray-500">J{task.earliestFinish}</div>
+              <div className="w-16 text-center text-gray-500">{startLabel}</div>
+              <div className="w-16 text-center text-gray-500">{endLabel}</div>
             </div>
-          ))}
+          )})}
         </div>
       </div>
 
@@ -69,7 +82,14 @@ export default function GanttChart() {
             <rect x="0" y="0" width={svgWidth} height={headerHeight} fill="#f9fafb" className="border-b border-gray-200" />
             <line x1="0" y1={headerHeight} x2={svgWidth} y2={headerHeight} stroke="#e5e7eb" strokeWidth="1" />
             
-            {Array.from({ length: maxDuration + 2 }).map((_, i) => (
+            {Array.from({ length: maxDuration + 2 }).map((_, i) => {
+              let label = `J${i}`;
+              if (projectStartDate) {
+                const date = new Date(projectStartDate);
+                date.setDate(date.getDate() + i);
+                label = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+              }
+              return (
               <g key={`grid-${i}`}>
                 {/* Colonnes alternées */}
                 {i % 2 !== 0 && (
@@ -79,9 +99,9 @@ export default function GanttChart() {
                 <line x1={i * dayWidth} y1={headerHeight} x2={i * dayWidth} y2={totalHeight} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="2 2" />
                 
                 {/* En-tête des jours */}
-                <text x={i * dayWidth + dayWidth / 2} y={30} textAnchor="middle" className="text-[11px] font-semibold fill-gray-500">J{i}</text>
+                <text x={i * dayWidth + dayWidth / 2} y={30} textAnchor="middle" className="text-[11px] font-semibold fill-gray-500">{label}</text>
               </g>
-            ))}
+            )})}
           </g>
 
           {/* Marges et Barres des Tâches */}
@@ -119,6 +139,10 @@ export default function GanttChart() {
                 {!isMilestone ? (
                   <g>
                     <rect x={barX} y={y + 10} width={Math.max(barWidth, 4)} height={28} rx="6" className={`${isCritical ? 'fill-rose-500' : 'fill-indigo-500'} shadow-sm`} opacity="0.9" />
+                    {/* Progression */}
+                    {(task.progress || 0) > 0 && (
+                      <rect x={barX} y={y + 10} width={Math.max(barWidth * (task.progress || 0) / 100, 4)} height={28} rx="6" className={`${isCritical ? 'fill-rose-600' : 'fill-indigo-600'}`} />
+                    )}
                   </g>
                 ) : (
                   // Jalon (Milestone)

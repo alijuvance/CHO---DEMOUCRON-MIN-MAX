@@ -45,6 +45,9 @@ export class Task {
   @Column({ type: 'int', default: 0 })
   progress: number;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  assignee: string | null;
+
   @Column({ name: 'project_id' })
   projectId: number;
 

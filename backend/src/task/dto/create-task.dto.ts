@@ -32,4 +32,12 @@ export class CreateTaskDto {
   })
   @IsInt()
   projectId: number;
+
+  @ApiPropertyOptional({
+    description: 'Responsable de la tâche',
+    example: 'Alice',
+  })
+  @IsString()
+  @IsOptional()
+  assignee?: string;
 }

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Active le dark mode basé sur la classe .dark (au lieu du media query) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ==========================================================================
    SYSTÈME DE DESIGN — Variables CSS globales
    Palette de couleurs premium inspirée des SaaS modernes (Linear, Vercel)

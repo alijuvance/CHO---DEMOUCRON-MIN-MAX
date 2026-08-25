@@ -158,7 +158,7 @@ export default function Projects() {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
